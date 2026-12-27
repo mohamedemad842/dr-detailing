@@ -232,7 +232,10 @@ const ICON_FOR = [
   ['[data-form=pay] button:not([type]),[data-form=popay] button:not([type]),a.btn[href^="#/invoice/"]', 'cash'], ['[data-form=mat] button,[data-form=upd] button', 'box'],
   ['[data-form=receive] button:not([type])', 'download'], ['[data-act=buy]', 'cart'], ['[data-act=svctoggle]', 'power'], ['[data-act=pocancel]', 'x'],
 ];
+/* على الهاتف تتحول الجداول إلى بطاقات: كل خانة تحمل اسم عمودها */
+function labelCells() { for (const t of document.querySelectorAll('#app table')) { const hs = [...t.querySelectorAll('thead th')].map(x => x.textContent.trim()); for (const r of t.tBodies[0]?.rows || []) [...r.cells].forEach((c, i) => { if (hs[i]) c.dataset.label = hs[i]; }); } }
 function decorate() {
+  labelCells();
   for (const [sel, n, only] of ICON_FOR) for (const el of document.querySelectorAll(sel)) {
     if (el.querySelector('.ic')) continue;
     if (only) { el.innerHTML = icon(n); el.classList.add('icon'); } else el.insertAdjacentHTML('afterbegin', icon(n));
@@ -418,6 +421,9 @@ const FORM = {
 };
 
 /* ---------- events ---------- */
+const menu = on => { $('.side').classList.toggle('open', on); $('#menu').setAttribute('aria-expanded', on); };
+document.addEventListener('click', e => { if (e.target.closest('#menu')) menu(!$('.side').classList.contains('open')); else if (e.target.closest('.side a') || !e.target.closest('.side')) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) ACT[b.dataset.act](b.dataset.id); });
 document.addEventListener('submit', e => { const f = e.target.dataset.form; if (f) { e.preventDefault(); FORM[f](e.target.dataset.id, Object.fromEntries(new FormData(e.target))); } });
 document.addEventListener('input', e => {
