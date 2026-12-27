@@ -89,6 +89,13 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
   addEventListener('scroll', () => q('.bar').classList.toggle('scrolled', scrollY > 30), { passive: true });
+  /* روابط الأقسام: تمرير صريح بدل قفزة المتصفح، مع تصحيح الموضع إن انقطع التمرير السلس (يحدث على بعض الهواتف) */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'), t = a && a.getAttribute('href').length > 1 && document.querySelector(a.getAttribute('href')); if (!t) return;
+    e.preventDefault(); const off = () => t.getBoundingClientRect().top - q('.bar').offsetHeight - 8, go = b => scrollTo({ top: scrollY + off(), behavior: b });
+    go(still ? 'auto' : 'smooth'); history.replaceState(null, '', a.getAttribute('href'));
+    let n = 0, last = -1; const iv = setInterval(() => { if (scrollY !== last && ++n < 30) { last = scrollY; return; } clearInterval(iv); if (Math.abs(off()) > 24) go('auto'); }, 120);
+  });
   /* عدّاد الأرقام */
   const n = q('[data-count]');
   if (n && !still) { const to = Number(n.dataset.count), t0 = performance.now(); (function up(t) { const k = Math.min(1, (t - t0) / 900); n.textContent = Math.round(to * k); if (k < 1) requestAnimationFrame(up); })(t0); }
